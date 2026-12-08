@@ -162,7 +162,40 @@ right file; on Windows, did you make the `cmd /c` change.
 | An answer looks cut off | Expected on a big client. Narrow the question. |
 | It keeps asking which account | You have two Inforcer accounts set up. Name the client in your question. |
 | It refuses to change something | It only reads. Every request that could change something is refused. |
-| Worked yesterday, not today | Restart the assistant. With `@latest` it collects the newest copy on each start, which is also how a fix reaches you. |
+| Worked yesterday, not today | Restart the assistant. With `@latest` it collects the newest copy on each start, which is also how a fix reaches you. On a [locked-down Windows device](#locked-down-windows-devices) an administrator updates it instead. |
+| `This program is blocked by group policy` | Your Windows device blocks scripts in your user folder. See [Locked-down Windows devices](#locked-down-windows-devices). |
+
+### Locked-down Windows devices
+
+On a device with AppLocker, such as a Secure Admin Workstation, the normal setup stops with
+`This program is blocked by group policy`. Node.js itself is allowed. What Windows blocks is the
+small launcher file that `npx` puts in your user folder.
+
+The fix needs an administrator:
+
+1. Install it into a folder only administrators can change. `@latest` installs the newest version,
+   and it stays at that version. To approve a specific one, use its number, like `@1.5.1`.
+
+   ```
+   npm install -g inforcercommunity-mcp@latest --prefix "C:\Program Files\nodejs-global" --ignore-scripts
+   ```
+
+2. In the settings block, start Node.js directly instead of `npx`. Replace the `command` and `args`
+   lines with these two:
+
+   ```json
+   "command": "C:\\Program Files\\nodejs\\node.exe",
+   "args": ["C:\\Program Files\\nodejs-global\\node_modules\\inforcercommunity-mcp\\build\\main.js"]
+   ```
+
+   In Codex, use `command = 'C:\Program Files\nodejs\node.exe'` and
+   `args = ['C:\Program Files\nodejs-global\node_modules\inforcercommunity-mcp\build\main.js']`.
+   In Claude Code, put the two paths after `--`, each in double quotes, instead of the `npx` part.
+   If Node.js is installed somewhere else, ask your assistant for the path to `node.exe`.
+
+The folder has to be one only administrators can write to. A plain `npm install -g` lands in your
+user folder, where anything running as you could change the code. This copy does not update
+itself: to update, an administrator repeats step 1 with the new version.
 
 Still stuck? [Open an issue](https://github.com/royklo/inforcerCommunity-mcp/issues) with what you
 tried and what it said. **Issues are public** - never paste your key or client secret, and ask your assistant to strip
